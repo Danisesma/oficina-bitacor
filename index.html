@@ -43,7 +43,7 @@ h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0;font-weight:800;lett
     <div><h1>BITACOR-AI · Oficina</h1><p class="sub">Tus 15 agentes de MausBot, cada uno en su escritorio.</p></div>
     <div class="acts">
       <div class="count" id="count"></div>
-      <button class="btn pri" id="openCfg">Conectar con MausBot</button>
+      <button class="btn" id="jbtn">Sala de juntas</button><button class="btn pri" id="openCfg">Conectar con MausBot</button>
     </div>
   </div>
   <div class="chips scroll" id="chips"></div>
@@ -51,7 +51,7 @@ h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0;font-weight:800;lett
 
 <style>
 .stage{position:relative;height:clamp(440px,70vh,720px);border-radius:22px;overflow:hidden;background:#d9d5cc;border:1px solid var(--line)}
-.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.stage>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 .tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .tag{pointer-events:auto;cursor:pointer;position:absolute;left:0;top:0;background:#fff;color:#16181d;border-radius:10px;padding:4px 9px 5px;font-size:12px;line-height:1.25;box-shadow:0 4px 14px rgba(0,0,0,.14);white-space:nowrap;border:1.5px solid #fff;transition:opacity .3s,border-color .3s}
 .tag b{display:flex;align-items:center;gap:6px;font-weight:800}
@@ -69,6 +69,11 @@ h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0;font-weight:800;lett
 .mode{position:absolute;left:12px;top:12px;font-size:12px;font-weight:600;background:rgba(255,255,255,.88);color:#2b2d31;padding:5px 10px;border-radius:99px}
 .mode.live{background:#e4efff;color:#0d4aa6}
 .load{position:absolute;inset:0;display:grid;place-items:center;color:#4a4d54;font-weight:600}
+ .jbar{position:absolute;left:12px;bottom:12px;display:none;flex-direction:column;gap:8px;width:min(560px,calc(100% - 24px));background:rgba(13,16,21,.94);padding:10px;border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.35);z-index:3}
+.jbar.on{display:flex}@media(min-width:760px){.jbar{left:auto;right:12px;top:12px;bottom:auto;width:min(470px,45%)}}.jbar canvas{width:100%;height:auto;border-radius:10px;display:block}
+.jctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:#c9ced6;font-size:13px}#jpos{margin-right:auto;font-weight:600;padding-left:4px}
+.jctl button{min-height:40px;padding:0 11px;border-radius:10px;border:1px solid #3a3f49;background:#22262e;color:#fff;font-weight:600;font-size:14px}
+.stage.jun .ctrl,.stage.jun .tags{display:none}
 .legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mute);padding:10px 4px 0}
 .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
 </style>
@@ -77,6 +82,8 @@ h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0;font-weight:800;lett
     <div class="load" id="load">Armando la oficina…</div>
     <div class="tags" id="tags"></div>
     <div class="mode" id="mode">Modo demo · estados simulados</div>
+    <div class="jbar" id="jbar"><canvas id="jc" width="800" height="450" aria-label="Diapositiva de la junta"></canvas>
+      <div class="jctl"><span id="jpos"></span><button id="jprev">Anterior</button><button id="jplay">Pausa</button><button id="jnext">Siguiente</button><button id="jvoz">Voz: sí</button><button id="jexit">Salir</button></div></div>
     <div class="ctrl"><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="zr" aria-label="Ver toda la oficina">⌂</button></div>
   </div>
   <div class="legend"><span><i style="background:var(--acc)"></i>Trabajando</span><span><i style="background:var(--amb)"></i>Te necesita</span><span><i style="background:#a3a7ae"></i>Libre</span><span>Arrastra para moverte · pellizca para zoom</span></div>
@@ -92,8 +99,8 @@ h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0;font-weight:800;lett
 </style>
 <section class="vrb">
   <div><h2>Entra a tu oficina con Meta Quest 3</h2><p>Camina entre tus agentes en realidad virtual, o pon la oficina en miniatura sobre tu mesa con realidad mixta.</p>
-    <div class="row"><button class="btn pri" id="vr" disabled>Entrar en VR</button><button class="btn" id="ar" disabled>Maqueta en tu cuarto</button></div><div id="vrmsg">Revisando si este dispositivo tiene VR…</div></div>
-  <ol><li>Abre <b>danisesma.github.io/oficina-bitacor</b> desde el <b>navegador del Quest</b>.</li><li>Toca <b>Entrar en VR</b>.</li><li><b>Stick izquierdo:</b> caminar. <b>Stick derecho:</b> girar.</li><li><b>Para hablarle a un agente:</b> apúntale y aprieta el gatillo, dile tu indicación y aprieta el gatillo otra vez para enviarla. El grip cancela.</li><li>En la maqueta, el stick izquierdo la gira y la hace más grande o más chica.</li></ol>
+    <div class="row"><button class="btn pri" id="vr" disabled>Entrar en VR</button><button class="btn" id="ar" disabled>Maqueta en tu cuarto</button><button class="btn" id="jvr" disabled>Junta en VR</button><button class="btn" id="jar" disabled>Junta en tu cuarto (AR)</button></div><div id="vrmsg">Revisando si este dispositivo tiene VR…</div></div>
+  <ol><li>Abre <b>danisesma.github.io/oficina-bitacor</b> desde el <b>navegador del Quest</b>.</li><li>Toca <b>Entrar en VR</b>.</li><li><b>Stick izquierdo:</b> caminar. <b>Stick derecho:</b> girar.</li><li><b>Para hablarle a un agente:</b> apúntale y aprieta el gatillo, dile tu indicación y aprieta el gatillo otra vez para enviarla. El grip cancela.</li><li><b>En realidad aumentada</b> eliges dónde va: mira al piso o a tu mesa hasta ver el círculo azul y aprieta el gatillo. También funciona con las manos: junta el índice y el pulgar.</li><li><b>Junta:</b> tus agentes te rinden cuentas uno por uno con su voz. En “Junta en tu cuarto” aparecen sentados a tamaño real en tu cuarto. El gatillo pasa al siguiente agente.</li><li>En la maqueta, el stick izquierdo la gira y la hace más grande o más chica.</li></ol>
 </section>
 </main>
 
@@ -251,7 +258,7 @@ chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)retur
 
 /* ---------- 3D office ---------- */
 const stage=$('stage');let cam,ren,scene,off,tgt,goal=null,T=window.THREE,root,dolly,vrCam,xrMode=null;
-const HITS=[];let vrSel=null,vrTxt='',vrRec=null,vrPanel=null,vrPre=0,aPrev=false;
+const HITS=[];let hitSrc=null,placing=false,reticle=null;let sun=null,JR=null,jRing=null,jCan=null,jTex=null,juntaOn=false,jSlides=[],jIdx=0,jAuto=true,jTimer=null,jHidden=[];const JZ=40,jShell=[],jVR=[];let vrSel=null,vrTxt='',vrRec=null,vrPanel=null,vrPre=0,aPrev=false;
 const vrOnly=[],v3=T?new T.Vector3():null;
 const MC={};
 const S=(c,r=.6,m=0)=>{const k=c+r+m;return MC[k]||(MC[k]=new T.MeshStandardMaterial({color:c,roughness:r,metalness:m}))};
@@ -292,7 +299,7 @@ function build(){
   lp(0,5.8,0,16,16,2.2);lp(-19,3,0,10,6,4);lp(12,4,14,8,5,1.6);
   scene.environment=pm.fromScene(es,.03).texture;
   scene.add(new T.HemisphereLight(0xfffaf0,0x8d8a84,.6));
-  const sun=new T.DirectionalLight(0xfff1dc,2.6);sun.position.set(-14,18,6);sun.castShadow=true;
+  sun=new T.DirectionalLight(0xfff1dc,2.6);scene.add(sun.target);sun.position.set(-14,18,6);sun.castShadow=true;
   sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-20,right:20,top:16,bottom:-16,near:1,far:60});sun.shadow.bias=-.0005;sun.shadow.normalBias=.02;scene.add(sun);
   const B=(w,h,d,mat,x,y,z,g,sh=true)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),typeof mat==='string'?S(mat):mat);m.position.set(x,y,z);m.castShadow=sh;m.receiveShadow=true;(g||root).add(m);return m};
   const C=(rt,rb,h,mat,x,y,z,g,seg=20)=>{const m=new T.Mesh(new T.CylinderGeometry(rt,rb,h,seg),typeof mat==='string'?S(mat):mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;(g||root).add(m);return m};
@@ -351,6 +358,21 @@ function build(){
   const SK=['#e8bf9c','#c68b5e','#8d5a3b','#f0cba8','#a86f48'],HR=['#2a211c','#5a3a22','#141414','#7a5230'];
   const UP=new T.Vector3(0,1,0);
   const limb=(p,q,r,mat,g)=>{const a=new T.Vector3(...p),b=new T.Vector3(...q),d=b.clone().sub(a);const m=new T.Mesh(new T.CapsuleGeometry(r,d.length(),4,10),mat);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(UP,d.normalize());m.castShadow=true;g.add(m);return m};
+  const fab=S('#2e3136',.9);
+  function chair(g){B(.5,.08,.48,fab,0,.48,1.02,g);const bk=B(.46,.52,.06,fab,0,.82,1.3,g);bk.rotation.x=-.12;C(.03,.03,.36,legM,0,.26,1.02,g,10);
+    for(let i=0;i<5;i++){const q=i*Math.PI*2/5,arm=B(.3,.03,.04,legM,Math.cos(q)*.15,.07,1.02-Math.sin(q)*.15,g);arm.rotation.y=q;
+      const wh=new T.Mesh(new T.SphereGeometry(.03,8,6),legM);wh.position.set(Math.cos(q)*.29,.03,1.02-Math.sin(q)*.29);g.add(wh)}}
+  function person(a,k,g){const skin=S(SK[k%5],.65),shirt=S(a.c,.8),hairM=S(HR[k%4],.9);
+    for(const sx of[-.1,.1]){limb([sx,.56,1],[sx,.56,.62],.075,pants,g);limb([sx,.53,.6],[sx,.11,.58],.062,pants,g);B(.1,.07,.22,shoe,sx,.04,.53,g)}
+    const up=new T.Group();g.add(up);
+    const tor=new T.Mesh(new T.CapsuleGeometry(.17,.3,6,16),shirt);tor.position.set(0,.86,1.01);tor.castShadow=true;up.add(tor);
+    C(.05,.055,.1,skin,0,1.2,1,up,12);
+    const hd=new T.Mesh(new T.SphereGeometry(.115,24,18),skin);hd.scale.set(1,1.15,1.05);hd.position.set(0,1.34,1);hd.castShadow=true;up.add(hd);
+    const hr=new T.Mesh(new T.SphereGeometry(.123,24,14,0,Math.PI*2,0,Math.PI*.62),hairM);hr.scale.set(1,1.15,1.05);hr.position.set(0,1.35,1.01);hr.rotation.x=-.45;up.add(hr);
+    limb([-.21,1.08,1],[-.26,.86,.8],.055,shirt,up);limb([-.26,.86,.8],[-.15,.8,.36],.045,skin,up);
+    const armT=new T.Group();up.add(armT);limb([.21,1.08,1],[.26,.86,.8],.055,shirt,armT);limb([.26,.86,.8],[.15,.8,.36],.045,skin,armT);
+    const armU=new T.Group();up.add(armU);limb([.21,1.08,1],[.33,1.3,1],.055,shirt,armU);limb([.33,1.3,1],[.35,1.56,.96],.045,skin,armU);armU.visible=false;
+    return {up,armT,armU}}
   const SL=[[-2.1,-1.2],[2.1,-1.2],[0,1.6]];
   const deskTop=S('#d9c3a3',.5),legM=S('#2b2d31',.4,.7),pants=S('#2f3440',.85),shoe=S('#17191d',.6);
   AREAS.forEach(z=>{
@@ -371,23 +393,7 @@ function build(){
       B(.42,.016,.13,S('#e6e4df',.5),0,.768,.12,g);B(.055,.02,.09,S('#e6e4df',.4),.32,.77,.13,g);
       C(.038,.034,.09,S(['#f4f2ee','#24272c','#c2552f'][k%3],.4),-.58,.805,-.05,g,16);
       if(k%3===1){C(.06,.05,.1,S('#e9e5de',.7),.6,.81,-.25,g,16);const bl=new T.Mesh(new T.IcosahedronGeometry(.1,1),S('#4f9447',.7));bl.position.set(.6,.93,-.25);bl.castShadow=true;g.add(bl)}
-      // chair
-      const fab=S('#2e3136',.9);
-      B(.5,.08,.48,fab,0,.48,1.02,g);const bk=B(.46,.52,.06,fab,0,.82,1.3,g);bk.rotation.x=-.12;
-      C(.03,.03,.36,legM,0,.26,1.02,g,10);
-      for(let i=0;i<5;i++){const arm=B(.3,.03,.04,legM,0,.07,1.02,g);arm.rotation.y=i*Math.PI*2/5;arm.position.x=Math.cos(i*Math.PI*2/5)*.15;arm.position.z=1.02-Math.sin(i*Math.PI*2/5)*.15;
-        const wh=new T.Mesh(new T.SphereGeometry(.03,8,6),legM);wh.position.set(Math.cos(i*Math.PI*2/5)*.29,.03,1.02-Math.sin(i*Math.PI*2/5)*.29);g.add(wh)}
-      // person
-      const skin=S(SK[k%5],.65),shirt=S(a.c,.8),hairM=S(HR[k%4],.9);
-      for(const sx of[-.1,.1]){limb([sx,.56,1],[sx,.56,.62],.075,pants,g);limb([sx,.53,.6],[sx,.11,.58],.062,pants,g);B(.1,.07,.22,shoe,sx,.04,.53,g)}
-      const up=new T.Group();g.add(up);
-      const tor=new T.Mesh(new T.CapsuleGeometry(.17,.3,6,16),shirt);tor.position.set(0,.86,1.01);tor.castShadow=true;up.add(tor);
-      C(.05,.055,.1,skin,0,1.2,1,up,12);
-      const hd=new T.Mesh(new T.SphereGeometry(.115,24,18),skin);hd.scale.set(1,1.15,1.05);hd.position.set(0,1.34,1);hd.castShadow=true;up.add(hd);
-      const hr=new T.Mesh(new T.SphereGeometry(.123,24,14,0,Math.PI*2,0,Math.PI*.62),hairM);hr.scale.set(1,1.15,1.05);hr.position.set(0,1.35,1.01);hr.rotation.x=-.45;up.add(hr);
-      limb([-.21,1.08,1],[-.26,.86,.8],.055,shirt,up);limb([-.26,.86,.8],[-.15,.8,.36],.045,skin,up);
-      const armT=new T.Group();up.add(armT);limb([.21,1.08,1],[.26,.86,.8],.055,shirt,armT);limb([.26,.86,.8],[.15,.8,.36],.045,skin,armT);
-      const armU=new T.Group();up.add(armU);limb([.21,1.08,1],[.33,1.3,1],.055,shirt,armU);limb([.33,1.3,1],[.35,1.56,.96],.045,skin,armU);armU.visible=false;
+      chair(g);const P=person(a,k,g),up=P.up,armT=P.armT,armU=P.armU;
       // floating label for VR
       a.lc=document.createElement('canvas');a.lc.width=640;a.lc.height=190;
       const lt=new T.CanvasTexture(a.lc);lt.encoding=T.sRGBEncoding;lt.anisotropy=4;
@@ -396,6 +402,36 @@ function build(){
       const hb=new T.Mesh(new T.BoxGeometry(1.8,2.1,2.3),new T.MeshBasicMaterial({visible:false}));hb.position.set(0,1.05,.45);hb.userData.agent=a;g.add(hb);HITS.push(hb);
     });
   });
+  // ---------- sala de juntas ----------
+  JR=new T.Group();JR.position.set(0,0,JZ);root.add(JR);
+  const js=m=>{jShell.push(m);return m},jv=m=>{jVR.push(m);m.visible=false;return m};
+  js(B(13,.3,15,S('#24272c',.45,.1),0,-.15,0,JR,false));
+  const jr=new T.Mesh(new T.PlaneGeometry(5.6,9.6),S('#3a404a',1));jr.rotation.x=-Math.PI/2;jr.position.set(0,.006,.1);jr.receiveShadow=true;JR.add(jr);js(jr);
+  js(B(13,4.2,.3,accent,0,2.1,-7.35,JR));js(B(.3,4.2,15,plaster,-6.35,2.1,0,JR));
+  [-3.6,3.6].forEach(z=>js(win(-6.19,z,Math.PI/2,JR)));
+  jv(B(.3,4.2,15,plaster,6.35,2.1,0,JR));jv(B(13,4.2,.3,plaster,0,2.1,7.35,JR));jv(B(13,.1,15,S('#f5f3ef',.95),0,4.25,0,JR,false));
+  const wood2=S('#4a3324',.32,.05),met=S('#1c1e22',.35,.8);
+  const top=new T.Mesh(new T.CylinderGeometry(1,1,.06,72),wood2);top.scale.set(1.3,1,3.9);top.position.set(0,.75,0);top.castShadow=top.receiveShadow=true;JR.add(top);
+  const edge=new T.Mesh(new T.CylinderGeometry(1,1,.02,72),S('#c9a77c',.4));edge.scale.set(1.31,1,3.91);edge.position.set(0,.71,0);JR.add(edge);
+  [-2.1,0,2.1].forEach(z=>{C(.18,.3,.7,met,0,.36,z,JR,24);C(.5,.5,.03,met,0,.015,z,JR,32)});
+  B(5.4,3.06,.08,S('#0b0c0f',.3,.5),0,2.25,-7.14,JR);
+  jCan=document.createElement('canvas');jCan.width=1600;jCan.height=900;jTex=new T.CanvasTexture(jCan);jTex.encoding=T.sRGBEncoding;jTex.anisotropy=8;
+  const jsc=new T.Mesh(new T.PlaneGeometry(5.2,2.925),new T.MeshBasicMaterial({map:jTex,toneMapped:false}));jsc.position.set(0,2.25,-7.09);JR.add(jsc);
+  const lb=new T.Mesh(new T.BoxGeometry(.1,.05,6.6),new T.MeshBasicMaterial({color:new T.Color(1,.96,.9).multiplyScalar(1.3),toneMapped:false}));lb.position.set(0,3.25,0);JR.add(lb);jv(lb);
+  jv(B(.02,.9,.02,met,0,3.7,-2.6,JR,false));jv(B(.02,.9,.02,met,0,3.7,2.6,JR,false));
+  plant(-5.6,-6.6,1.4,JR);plant(5.6,-6.6,1.4,JR);plant(-5.6,6.4,1.2,JR);
+  jRing=new T.Mesh(new T.RingGeometry(.5,.6,56),new T.MeshBasicMaterial({color:0x5b9bff,toneMapped:false,transparent:true,opacity:.9,side:T.DoubleSide}));jRing.rotation.x=-Math.PI/2;jRing.position.y=.02;jRing.visible=false;JR.add(jRing);
+  const R8=AG.slice(0,8),L7=AG.slice(8);
+  [[R8,1.95,-2.8,Math.PI/2],[L7,-1.95,-2.4,-Math.PI/2]].forEach(([list,x,z0,ry])=>list.forEach((a,i)=>{
+    const k=AG.indexOf(a),z=z0+i*.8,sg=new T.Group();sg.position.set(x,0,z);sg.rotation.y=ry;JR.add(sg);
+    const ig=new T.Group();ig.position.z=-1.02;sg.add(ig);chair(ig);const P=person(a,k,ig);
+    B(.32,.012,.23,S('#f4f2ee',.7),x*.62,.787,z,JR);C(.035,.03,.1,S('#dfe8ee',.1,.1),x*.5,.83,z+.22,JR,16);
+    const ns=new T.Sprite(new T.SpriteMaterial({map:tex(512,96,(g,w,h)=>{g.font='700 46px "Plus Jakarta Sans",sans-serif';const tw=g.measureText(a.s).width+50;g.fillStyle='rgba(16,18,22,.85)';rr(g,(w-tw)/2,10,tw,76,38);g.fill();g.fillStyle=a.c;g.beginPath();g.arc((w-tw)/2+26,48,9,0,7);g.fill();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(a.s,w/2+8,50)}),toneMapped:false,transparent:true}));
+    ns.scale.set(1.05,.2,1);ns.position.set(x,1.72,z);JR.add(ns);
+    a.j={up:P.up,armT:P.armT,armU:P.armU,x,z}}));
+  const myc=new T.Group();myc.position.set(0,0,3.6);JR.add(myc);chair(myc);myc.scale.setScalar(1.15);js(myc);
+  const ms=new T.Sprite(new T.SpriteMaterial({map:tex(512,96,(g,w,h)=>{g.font='700 44px "Plus Jakarta Sans",sans-serif';const tw=g.measureText('Tu lugar').width+50;g.fillStyle='rgba(21,101,216,.92)';rr(g,(w-tw)/2,10,tw,76,38);g.fill();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText('Tu lugar',w/2,50)}),toneMapped:false,transparent:true}));ms.scale.set(.9,.17,1);ms.position.set(0,1.45,4.65);JR.add(ms);js(ms);
+  drawSlide({t:'idle'});
   const ro=new ResizeObserver(fit);ro.observe(stage);fit();setZoom(baseZ());
   input();xr();ren.setAnimationLoop(loop);
 }
@@ -403,12 +439,12 @@ function fit(){const w=stage.clientWidth,h=stage.clientHeight,a=w/h,H=Math.max(2
   Object.assign(cam,{left:-H*a/2,right:H*a/2,top:H/2,bottom:-H/2});cam.updateProjectionMatrix();if(!ren.xr.isPresenting)ren.setSize(w,h,false)}
 const setZoom=z=>{cam.zoom=Math.min(5,Math.max(.6,z));cam.updateProjectionMatrix()};
 const baseZ=()=>stage.clientWidth<600?1.9:1;
-function focus(){if(!cam)return;if(filt==='all'){goal={x:0,z:.6,zoom:baseZ()};return}
+function focus(){if(!cam)return;if(juntaOn){const wide=stage.clientWidth>=760;goal={x:wide?3.2:0,z:JZ+(wide?2.2:.5),zoom:Math.max(1.5,(cam.right-cam.left)/(wide?17:15))};return}if(filt==='all'){goal={x:0,z:.6,zoom:baseZ()};return}
   const z=AN[filt];goal={x:z.x,z:z.z,zoom:Math.max(1,(cam.right-cam.left)/13)}}
 function input(){
   const cv=ren.domElement,pts=new Map();let pd=0;
   const pan=(dx,dy)=>{const w=(cam.right-cam.left)/cam.zoom/cv.clientWidth,s=off.y/off.length(),r=.7071;
-    tgt.x=Math.max(-14,Math.min(14,tgt.x+(-dx*r-dy/s*r)*w));tgt.z=Math.max(-9,Math.min(9,tgt.z+(dx*r-dy/s*r)*w))};
+    tgt.x=Math.max(-14,Math.min(14,tgt.x+(-dx*r-dy/s*r)*w));tgt.z=Math.max(juntaOn?JZ-8:-9,Math.min(juntaOn?JZ+8:9,tgt.z+(dx*r-dy/s*r)*w))};
   cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});goal=null});
   cv.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
     if(pts.size===1)pan(dx,dy);else if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pd)setZoom(cam.zoom*d/pd);pd=d}});
@@ -422,12 +458,19 @@ const bg=T?new T.Color('#d6d2c9'):null;
 function xr(){
   const vb=$('vr'),ab=$('ar'),vm=$('vrmsg');
   const check=async m=>{try{return !!(navigator.xr&&await navigator.xr.isSessionSupported(m))}catch(e){return false}};
-  Promise.all([check('immersive-vr'),check('immersive-ar')]).then(([v,a])=>{vb.disabled=!v;ab.disabled=!a;
+  Promise.all([check('immersive-vr'),check('immersive-ar')]).then(([v,a])=>{vb.disabled=!v;ab.disabled=!a;$('jvr').disabled=!v;$('jar').disabled=!a;
     vm.textContent=v?'Listo: ponte tus lentes y entra.':'Aquí no se puede entrar en VR. Abre el link publicado en Vercel desde el navegador de tu Meta Quest 3.'});
-  const go=async mode=>{try{const s=await navigator.xr.requestSession(mode,{optionalFeatures:['local-floor','bounded-floor','hand-tracking']});
-      ren.xr.setReferenceSpaceType('local-floor');await ren.xr.setSession(s);enter(mode);s.addEventListener('end',leave)}
+  const go=async mode=>{try{const s=await navigator.xr.requestSession(mode,{optionalFeatures:['local-floor','bounded-floor','hand-tracking','hit-test']});
+      ren.xr.setReferenceSpaceType('local-floor');await ren.xr.setSession(s);enter(mode);s.addEventListener('end',leave);
+      if(mode==='immersive-ar'){placing=true;root.visible=false;placeMsg();
+        s.requestReferenceSpace('viewer').then(vs=>s.requestHitTestSource({space:vs})).then(h=>{hitSrc=h}).catch(()=>{placing=false;root.visible=true;panel(null)});
+        setTimeout(()=>{if(placing&&!hitSrc){placing=false;root.visible=true;panel(null)}},2500)}}
     catch(e){vm.textContent='No se pudo entrar: '+(e.message||e)}};
-  vb.onclick=()=>go('immersive-vr');ab.onclick=()=>go('immersive-ar');
+  vb.onclick=()=>go('immersive-vr');ab.onclick=()=>{if(juntaOn)endJunta();go('immersive-ar')};
+  $('jvr').onclick=()=>{juntaOn=true;go('immersive-vr');startJunta()};$('jar').onclick=()=>{juntaOn=true;go('immersive-ar');startJunta()};
+  reticle=new T.Group();reticle.matrixAutoUpdate=false;reticle.visible=false;scene.add(reticle);
+  {const r1=new T.Mesh(new T.RingGeometry(.16,.2,48),new T.MeshBasicMaterial({color:0x5b9bff,toneMapped:false}));r1.rotation.x=-Math.PI/2;reticle.add(r1);
+   const r2=new T.Mesh(new T.CircleGeometry(.04,24),new T.MeshBasicMaterial({color:0xffffff,toneMapped:false}));r2.rotation.x=-Math.PI/2;reticle.add(r2)}
   for(let i=0;i<2;i++){const c=ren.xr.getController(i);const l=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3(0,0,-1)]),new T.LineBasicMaterial({color:0x8fb8ff,transparent:true,opacity:.8}));l.scale.z=6;c.add(l);dolly.add(c);
     c.addEventListener('selectstart',()=>vrSelect(c));c.addEventListener('squeezestart',vrCancel)}
 }
@@ -447,13 +490,20 @@ function bubble(a,t){if(!a.g)return;if(!a.bub){const c=document.createElement('c
   a.bub.material.map.needsUpdate=true;a.bub.visible=!!xrMode;a.bubEnd=performance.now()+60000}
 const stopRec=()=>{if(vrRec){try{vrRec.stop()}catch(e){}vrRec=null}};
 function drawSel(note){if(vrSel)panel(['Hablando con '+vrSel.s,vrTxt||'Escuchando… habla ahora',note||'Gatillo: enviar · Grip: cancelar · Botón A: indicación rápida'])}
-function vrCancel(){stopRec();vrSel=null;vrTxt='';panel(null)}
+
+function placeMsg(){panel(['Coloca tu '+(juntaOn?'mesa de juntas':'oficina'),'Mira al piso'+(juntaOn?'':' o a una mesa')+' hasta ver el círculo azul y aprieta el gatillo (o junta los dedos).','Grip: volver a colocar'])}
+function placeAt(){if(!reticle||!reticle.visible)return;const p=new T.Vector3().setFromMatrixPosition(reticle.matrix),c=new T.Vector3();ren.xr.getCamera().getWorldPosition(c);
+  const th=Math.atan2(-(p.x-c.x),-(p.z-c.z));root.rotation.set(0,th,0);
+  if(juntaOn){const o=new T.Vector3(0,0,JZ).applyAxisAngle(new T.Vector3(0,1,0),th);root.position.copy(p).sub(o)}else root.position.copy(p);
+  root.position.y=p.y;placing=false;reticle.visible=false;root.visible=true;panel(null)}
+function vrCancel(){if(xrMode==='immersive-ar'&&!vrSel&&hitSrc){placing=true;root.visible=false;placeMsg();return}stopRec();vrSel=null;vrTxt='';panel(null)}
 function vrSelect(c){
+  if(placing){placeAt();return}
   const m=new T.Matrix4().extractRotation(c.matrixWorld),rc=new T.Raycaster();rc.ray.origin.setFromMatrixPosition(c.matrixWorld);rc.ray.direction.set(0,0,-1).applyMatrix4(m);
   const h=rc.intersectObjects(HITS,false)[0],a=h&&h.object.userData.agent;
   if(vrSel&&vrTxt&&(!a||a===vrSel)){const s=vrSel,t=vrTxt;stopRec();vrSel=null;vrTxt='';panel(['Enviando a '+s.s+'…',t]);
     enviar(s.id,t).then(ok=>{panel(ok?['Enviado a '+s.s,t,'HERMAI lo entrega en máximo 5 minutos']:['No se pudo enviar','Sal de VR y revisa tu PIN tocando a un agente.']);setTimeout(()=>{if(!vrSel)panel(null)},4000)});return}
-  if(!a)return;vrSel=a;vrTxt='';stopRec();
+  if(!a){if(juntaOn)jNext();return}vrSel=a;vrTxt='';stopRec();
   const fb=r=>{vrRec=null;vrTxt=PRE[vrPre];drawSel('Dictado no disponible'+(r?' ('+r+')':'')+'. Botón A: otra indicación · Gatillo: enviar')};
   if(!SRC)return fb();
   try{vrRec=new SRC();vrRec.lang='es-MX';vrRec.interimResults=true;vrRec.continuous=false;
@@ -462,10 +512,11 @@ function vrSelect(c){
 function enter(mode){xrMode=mode;tags.style.display='none';ren.xr.setFoveation&&ren.xr.setFoveation(1);
   const vr=mode==='immersive-vr';vrOnly.forEach(m=>m.visible=vr);AG.forEach(a=>a.sp&&(a.sp.visible=true));
   dolly.rotation.set(0,0,0);
-  if(vr){dolly.position.set(0,0,8.6);scene.background=bg}
+  if(vr){dolly.position.set(0,0,juntaOn?JZ+4.75:8.6);scene.background=bg;jVR.forEach(m=>m.visible=juntaOn)}
+  else if(juntaOn){scene.background=null;ren.setClearColor(0,0);dolly.position.set(0,0,0);jHidden=root.children.filter(c=>c!==JR&&c.visible);jHidden.forEach(c=>c.visible=false);jShell.forEach(m=>m.visible=false);root.position.set(0,0,-JZ-4.5)}
   else{scene.background=null;ren.setClearColor(0,0);dolly.position.set(0,0,0);root.scale.setScalar(.045);root.position.set(0,.78,-.85)}}
-function leave(){xrMode=null;vrCancel();AG.forEach(a=>a.bub&&(a.bub.visible=false));tags.style.display='';vrOnly.forEach(m=>m.visible=false);scene.background=bg;ren.setClearColor(0,1);
-  root.scale.setScalar(1);root.position.set(0,0,0);fit()}
+function leave(){if(hitSrc){try{hitSrc.cancel()}catch(e){}hitSrc=null}placing=false;if(reticle)reticle.visible=false;root.visible=true;root.rotation.set(0,0,0);xrMode=null;vrCancel();AG.forEach(a=>a.bub&&(a.bub.visible=false));tags.style.display='';vrOnly.forEach(m=>m.visible=false);scene.background=bg;ren.setClearColor(0,1);
+  root.scale.setScalar(1);root.position.set(0,0,0);jHidden.forEach(c=>c.visible=true);jHidden=[];jShell.forEach(m=>m.visible=true);jVR.forEach(m=>m.visible=false);fit()}
 let last=0,lock=false;const fw=T?new T.Vector3():null,rt=T?new T.Vector3():null;
 function move(dt){const s=ren.xr.getSession();if(!s)return;
   for(const src of s.inputSources){const gp=src.gamepad;if(!gp)continue;
@@ -484,6 +535,9 @@ function loop(now){
     if(!RM&&a.estado==='trabajando'){b=Math.sin(t*2+a.m.ph)*.008;a.m.armT.position.y=Math.abs(Math.sin(t*12+a.m.ph))*.008}
     if(!RM&&a.estado==='necesita'){b=Math.abs(Math.sin(t*3+a.m.ph))*.03;a.m.armU.rotation.z=Math.sin(t*6)*.08}
     a.m.up.position.y=b;if(a.bub&&a.bub.visible&&performance.now()>a.bubEnd)a.bub.visible=false});
+  AG.forEach(a=>{if(!a.j)return;const sp=juntaOn&&jSlides[jIdx]&&jSlides[jIdx].a===a;a.j.armU.visible=sp;a.j.armT.visible=!sp;a.j.up.position.y=sp&&!RM?Math.abs(Math.sin(t*5))*.015:0;if(sp&&!RM)a.j.armU.rotation.z=Math.sin(t*4)*.12});
+  if(jRing&&jRing.visible&&!RM)jRing.material.opacity=.6+Math.sin(t*4)*.3;
+  if(ren.xr.isPresenting&&placing&&hitSrc){const f=ren.xr.getFrame(),r=f&&f.getHitTestResults(hitSrc);if(r&&r.length){const p=r[0].getPose(ren.xr.getReferenceSpace());if(p){reticle.visible=true;reticle.matrix.fromArray(p.transform.matrix)}}else reticle.visible=false}
   if(ren.xr.isPresenting){move(dt);ren.render(scene,vrCam);return}
   if(goal){const f=RM?1:.12;tgt.x+=(goal.x-tgt.x)*f;tgt.z+=(goal.z-tgt.z)*f;setZoom(cam.zoom+(goal.zoom-cam.zoom)*f);
     if(Math.abs(goal.x-tgt.x)+Math.abs(goal.z-tgt.z)<.01&&Math.abs(goal.zoom-cam.zoom)<.004)goal=null}
@@ -629,6 +683,67 @@ $('mic').onclick=()=>{if(!SRC)return;if(rec2){try{rec2.stop()}catch(e){}rec2=nul
     rec2.onresult=e=>{$('mIn').value=base+[...e.results].map(r=>r[0].transcript).join(' ')};
     rec2.onend=()=>{rec2=null;$('mic').textContent='Dictar por voz'};rec2.onerror=e=>toast('No se pudo dictar: '+e.error);rec2.start();$('mic').textContent='Detener dictado'}catch(e){toast('Tu navegador no permite dictar por voz.')}};
 addEventListener('keydown',e=>{if(e.key==='Escape')closeChat()});
+
+/* ---------- sala de juntas ---------- */
+let jVoz=true;
+const fmtMin=m=>m<60?Math.round(m)+' min':(Math.round(m/6)/10+' h').replace('.0 h',' h');
+const hhmm=d=>{try{return new Date(d).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
+function drawSlide(sl){if(!jCan)return;const g=jCan.getContext('2d'),W=1600,H=900;
+  const F=(w,z)=>w+' '+z+'px "Plus Jakarta Sans",system-ui,sans-serif';
+  const box=(x,y,w,h,lab,val,col)=>{g.fillStyle='#171b22';rr(g,x,y,w,h,22);g.fill();g.fillStyle='#8f98a8';g.font=F(600,30);g.fillText(lab,x+30,y+52);g.fillStyle=col||'#fff';g.font=F(800,72);g.fillText(val,x+30,y+140,w-60)};
+  g.fillStyle='#0d1015';g.fillRect(0,0,W,H);g.textBaseline='alphabetic';g.textAlign='left';
+  const bar=c=>{g.fillStyle=c;g.fillRect(0,0,18,H)};
+  const today=new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
+  if(sl.t==='idle'){bar('#1565d8');g.fillStyle='#fff';g.font=F(800,100);g.fillText('Sala de juntas',100,400);g.fillStyle='#9aa3b2';g.font=F(500,44);g.fillText('Toca “Iniciar junta” y tus agentes te rinden cuentas.',100,480)}
+  else if(sl.t==='intro'){bar('#1565d8');g.fillStyle='#8fb8ff';g.font=F(700,36);g.fillText('BITACOR-AI',100,130);g.fillStyle='#fff';g.font=F(800,104);g.fillText('Junta diaria',100,250);
+    g.fillStyle='#9aa3b2';g.font=F(500,44);g.fillText(today.charAt(0).toUpperCase()+today.slice(1),100,320);
+    box(100,400,440,190,'Agentes que reportan',String(sl.n));box(580,400,440,190,'Tareas terminadas',String(sl.tot));box(1060,400,440,190,'Tiempo de trabajo',fmtMin(sl.min));
+    if(sl.ej){g.fillStyle='#f2b233';g.font=F(600,34);g.fillText('Junta de ejemplo: tus agentes todavía no anotan en su bitácora.',100,700)}
+    g.fillStyle='#6b7383';g.font=F(500,30);g.fillText('Cada agente presenta su reporte con su voz.',100,800)}
+  else if(sl.t==='agent'){const a=sl.a,L=sl.L;bar(a.c);
+    g.fillStyle=a.c;g.beginPath();g.arc(180,180,78,0,7);g.fill();g.fillStyle='#fff';g.font=F(800,62);g.textAlign='center';g.fillText(a.s.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase(),180,202);g.textAlign='left';
+    g.fillStyle='#fff';g.font=F(800,76);g.fillText(a.n,290,175,1220);g.fillStyle='#9aa3b2';g.font=F(500,38);g.fillText(a.rol+' · '+AN[a.area].n,290,232,1220);
+    box(100,300,440,190,'Tareas hoy',String(L.length));box(580,300,440,190,'Tiempo',fmtMin(sl.min));box(1060,300,440,190,'Ahora',ST[a.estado],{libre:'#c9ced6',trabajando:'#8fb8ff',necesita:'#f2b233'}[a.estado]);
+    g.fillStyle='#8f98a8';g.font=F(600,30);g.fillText('Lo que hice',100,570);
+    L.slice(-5).reverse().forEach((r,i)=>{const y=625+i*58;g.fillStyle=a.c;g.beginPath();g.arc(112,y-11,8,0,7);g.fill();g.fillStyle='#8f98a8';g.font=F(600,30);g.fillText(hhmm(r.creada),136,y,150);
+      g.fillStyle='#e9edf3';g.font=F(500,34);g.fillText(wrapT(g,r.resumen,1180,1)[0]||'',310,y)})}
+  else{bar('#1f9a55');g.fillStyle='#fff';g.font=F(800,100);g.fillText('Fin de la junta',100,260);
+    box(100,340,440,190,'Tareas hoy',String(sl.tot));box(580,340,440,190,'Tiempo total',fmtMin(sl.min));box(1060,340,440,190,'Te necesitan',String(sl.nec.length),sl.nec.length?'#f2b233':'#fff');
+    g.fillStyle='#c9ced6';g.font=F(500,38);g.fillText(sl.nec.length?'Pendientes contigo: '+sl.nec.map(a=>a.s).join(', '):'Nadie está esperando tu respuesta.',100,640,1400)}
+  jTex&&(jTex.needsUpdate=true);const c2=$('jc');c2.getContext('2d').drawImage(jCan,0,0,c2.width,c2.height)}
+async function bitacoraHoy(){const d=new Date();d.setHours(0,0,0,0);
+  if(sb&&PIN){try{const {data,error}=await sb.rpc('leer_bitacora',{p_pin:PIN,p_desde:d.toISOString()});if(!error&&data&&data.length)return {rows:data,ej:false}}catch(e){}}
+  const rows=[],now=Date.now();AG.forEach((a,i)=>{if(i%3===2)return;const n=1+(i*7)%3;for(let j=0;j<n;j++)rows.push({agente:a.id,resumen:a.tk[j%a.tk.length],minutos:10+((i*13+j*17)%50),creada:new Date(now-(i*37+j*53)*60000).toISOString()})});
+  return {rows,ej:true}}
+function makeSlides(rows,ej){const by={};rows.forEach(r=>{(by[r.agente]=by[r.agente]||[]).push(r)});
+  const ags=AG.filter(a=>by[a.id]),tot=rows.length,min=rows.reduce((t,r)=>t+(+r.minutos||0),0),out=[{t:'intro',n:ags.length,tot,min,ej}];
+  ags.forEach(a=>{const L=by[a.id].slice().sort((x,y)=>new Date(x.creada)-new Date(y.creada));out.push({t:'agent',a,L,min:L.reduce((t,r)=>t+(+r.minutos||0),0)})});
+  out.push({t:'end',tot,min,nec:AG.filter(a=>a.estado==='necesita')});return out}
+function sayFor(sl){if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return null;let txt;
+  if(sl.t==='intro')txt='Junta diaria. Hoy reportan '+sl.n+' agentes, con '+sl.tot+' tareas terminadas.'+(sl.ej?' Esta es una junta de ejemplo.':'');
+  else if(sl.t==='agent')txt='Soy '+sl.a.n+'. Hoy terminé '+sl.L.length+(sl.L.length===1?' tarea':' tareas')+', en '+fmtMin(sl.min)+'. '+sl.L.slice(-3).map(r=>r.resumen).join('. ')+'.';
+  else txt='Eso es todo por hoy. '+sl.tot+' tareas terminadas.'+(sl.nec.length?' Te necesitan: '+sl.nec.map(a=>a.s).join(', ')+'.':'');
+  const u=new SpeechSynthesisUtterance(txt);u.lang='es-MX';const vs=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang));
+  if(sl.t==='agent'){const k=AG.indexOf(sl.a);if(vs.length)u.voice=vs[k%vs.length];u.pitch=.8+(k%5)*.1;u.rate=1.03}else if(vs.length)u.voice=vs[0];return u}
+function jShow(){clearTimeout(jTimer);const sl=jSlides[jIdx];if(!sl)return;drawSlide(sl);
+  if(jRing){if(sl.t==='agent'&&sl.a.j){jRing.visible=true;jRing.position.set(sl.a.j.x,.02,sl.a.j.z)}else jRing.visible=false}
+  $('jpos').textContent=(jIdx+1)+' / '+jSlides.length;try{speechSynthesis.cancel()}catch(e){}
+  const adv=()=>{if(jAuto&&juntaOn&&jIdx<jSlides.length-1)jTimer=setTimeout(jNext,900)};
+  const u=jVoz?sayFor(sl):null;if(u){u.onend=adv;u.onerror=()=>{jTimer=setTimeout(adv,6000)};try{speechSynthesis.speak(u)}catch(e){jTimer=setTimeout(adv,6000)}}else jTimer=setTimeout(adv,7000)}
+function jNext(){if(jIdx<jSlides.length-1){jIdx++;jShow()}}
+function jPrev(){if(jIdx>0){jIdx--;jShow()}}
+const setSun=()=>{if(sun){sun.position.set(-14,18,6+(juntaOn?JZ:0));sun.target.position.set(0,0,juntaOn?JZ:0)}};
+async function startJunta(){juntaOn=true;stage.classList.add('jun');$('jbar').classList.add('on');$('jbtn').textContent='Volver a la oficina';setSun();focus();
+  jAuto=true;$('jplay').textContent='Pausa';jSlides=[{t:'idle'}];drawSlide({t:'idle'});
+  const {rows,ej}=await bitacoraHoy();if(!juntaOn)return;jSlides=makeSlides(rows,ej);jIdx=0;jShow()}
+function endJunta(){juntaOn=false;clearTimeout(jTimer);try{speechSynthesis.cancel()}catch(e){}if(jRing)jRing.visible=false;
+  stage.classList.remove('jun');$('jbar').classList.remove('on');$('jbtn').textContent='Sala de juntas';drawSlide({t:'idle'});setSun();focus()}
+$('jbtn').onclick=()=>juntaOn?endJunta():startJunta();
+$('jnext').onclick=()=>{jAuto=false;$('jplay').textContent='Reanudar';jNext()};$('jprev').onclick=()=>{jAuto=false;$('jplay').textContent='Reanudar';jPrev()};
+$('jplay').onclick=()=>{jAuto=!jAuto;$('jplay').textContent=jAuto?'Pausa':'Reanudar';if(jAuto)jShow();else{clearTimeout(jTimer);try{speechSynthesis.cancel()}catch(e){}}};
+$('jvoz').onclick=()=>{jVoz=!jVoz;$('jvoz').textContent='Voz: '+(jVoz?'sí':'no');if(!jVoz)try{speechSynthesis.cancel()}catch(e){}};
+$('jexit').onclick=endJunta;
+try{speechSynthesis.getVoices()}catch(e){}
 
 rows();
 try{build()}catch(e){const l=$('load');if(l)l.textContent='No se pudo iniciar la vista 3D en este dispositivo.'}
