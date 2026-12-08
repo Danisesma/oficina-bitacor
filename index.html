@@ -189,7 +189,7 @@ textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);bor
   <label for="mIn" class="sr">Indicación</label><textarea id="mIn" rows="3" placeholder="Escribe una indicación…"></textarea>
   <div class="row"><button class="btn" id="mic">Dictar por voz</button><button class="btn pri" id="mSend">Enviar indicación</button></div>
   <label class="vz"><input type="checkbox" id="voz">Leer las respuestas en voz alta</label>
-  <p class="note">HERMAI revisa tus indicaciones cada 5 minutos mientras MausBot está abierto en tu computadora, y te deja la respuesta aquí.</p>
+  <p class="note">Tu mensaje le llega al agente cuando termina su tarea actual, o en máximo 5 minutos si tienes prendido al Cartero. MausBot debe estar abierto en tu computadora. La respuesta aparece aquí.</p>
 </div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -514,7 +514,7 @@ function vrSelect(c){
   if(exitBtn&&rc.intersectObject(exitBtn,false).length){const ss=ren.xr.getSession();if(ss)ss.end();return}
   const h=rc.intersectObjects(HITS,false)[0],a=h&&h.object.userData.agent;
   if(vrSel&&vrTxt&&(!a||a===vrSel)){const s=vrSel,t=vrTxt;stopRec();vrSel=null;vrTxt='';panel(['Enviando a '+s.s+'…',t]);
-    enviar(s.id,t).then(ok=>{panel(ok?['Enviado a '+s.s,t,'HERMAI lo entrega en máximo 5 minutos']:['No se pudo enviar','Sal de VR y revisa tu PIN tocando a un agente.']);setTimeout(()=>{if(!vrSel)panel(null)},4000)});return}
+    enviar(s.id,t).then(ok=>{panel(ok?['Enviado a '+s.s,t,'Le llega al terminar su tarea, o con el Cartero']:['No se pudo enviar','Sal de VR y revisa tu PIN tocando a un agente.']);setTimeout(()=>{if(!vrSel)panel(null)},4000)});return}
   if(!a){if(juntaOn)jNext();return}vrSel=a;vrTxt='';stopRec();
   const fb=r=>{vrRec=null;vrTxt=PRE[vrPre];drawSel('Dictado no disponible'+(r?' ('+r+')':'')+'. Botón A: otra indicación · Gatillo: enviar')};
   if(!SRC)return fb();
@@ -673,7 +673,7 @@ async function poll(){if(!sb||!PIN)return;const {data,error}=await sb.rpc('leer_
   else done.filter(r=>!seen.has(r.id)).forEach(r=>{seen.add(r.id);const a=byId[r.agente];if(!a)return;toast(a.s+': '+String(r.respuesta||'').slice(0,160));respond(a,String(r.respuesta||''))});
   if(chatId)hist()}
 setInterval(poll,7000);
-const EST={pendiente:'Esperando a que HERMAI la recoja',entregada:'Entregada, trabajando en ella',respondida:'Respondida'};
+const EST={pendiente:'Esperando entrega',entregada:'Entregada, trabajando en ella',respondida:'Respondida'};
 const hora=d=>{try{return new Date(d).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
 function hist(){const a=byId[chatId],list=IND.filter(r=>r.agente===chatId).slice().reverse();
   $('hist').innerHTML=list.length?list.map(r=>`<div class="me">${esc(r.texto)}<small>${esc(hora(r.creada))} · ${EST[r.estado]||''}</small></div>`+(r.respuesta?`<div class="ag">${esc(r.respuesta)}<small>${esc(a.s)} · ${esc(hora(r.respondida))}</small></div>`:'')).join(''):`<div class="empty">${PIN?'Aún no le has dado indicaciones a '+esc(a.s)+'.':'Guarda tu PIN para ver y enviar indicaciones.'}</div>`;
@@ -690,7 +690,7 @@ $('rows').addEventListener('click',e=>{const b=e.target.closest('[data-chat]');i
 $('pinGo').onclick=()=>{const v=$('pin').value.trim();if(v.length<4){toast('Escribe tu PIN completo.');return}
   PIN=v;try{localStorage.setItem(PK,v)}catch(e){}$('pin').value='';seen=null;$('pinBox').style.display='none';poll().then(()=>{if(chatId)hist()});$('mIn').focus()};
 $('mSend').onclick=async()=>{const b=$('mSend');b.disabled=true;const ok=await enviar(chatId,$('mIn').value);b.disabled=false;
-  if(ok){$('mIn').value='';toast('Indicación enviada. HERMAI la entrega en máximo 5 minutos.')}};
+  if(ok){$('mIn').value='';toast('Mensaje enviado. Le llega a '+byId[chatId].s+' al terminar su tarea, o con el Cartero.')}};
 $('mIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))$('mSend').click()});
 $('mic').onclick=()=>{if(!SRC)return;if(rec2){try{rec2.stop()}catch(e){}rec2=null;$('mic').textContent='Dictar por voz';return}
   try{rec2=new SRC();rec2.lang='es-MX';rec2.interimResults=true;const base=$('mIn').value?$('mIn').value+' ':'';
