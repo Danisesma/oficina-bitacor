@@ -53,7 +53,7 @@ h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0;font-weight:800;lett
 .stage{position:relative;height:clamp(440px,70vh,720px);border-radius:22px;overflow:hidden;background:#d9d5cc;border:1px solid var(--line)}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 .tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.tag{position:absolute;left:0;top:0;background:#fff;color:#16181d;border-radius:10px;padding:4px 9px 5px;font-size:12px;line-height:1.25;box-shadow:0 4px 14px rgba(0,0,0,.14);white-space:nowrap;border:1.5px solid #fff;transition:opacity .3s,border-color .3s}
+.tag{pointer-events:auto;cursor:pointer;position:absolute;left:0;top:0;background:#fff;color:#16181d;border-radius:10px;padding:4px 9px 5px;font-size:12px;line-height:1.25;box-shadow:0 4px 14px rgba(0,0,0,.14);white-space:nowrap;border:1.5px solid #fff;transition:opacity .3s,border-color .3s}
 .tag b{display:flex;align-items:center;gap:6px;font-weight:800}
 .tag i{width:7px;height:7px;border-radius:50%;background:#a3a7ae;flex:none}
 .tag span{display:block;color:#62666f;font-size:11px;padding-left:13px;max-width:170px;overflow:hidden;text-overflow:ellipsis}
@@ -93,7 +93,7 @@ h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0;font-weight:800;lett
 <section class="vrb">
   <div><h2>Entra a tu oficina con Meta Quest 3</h2><p>Camina entre tus agentes en realidad virtual, o pon la oficina en miniatura sobre tu mesa con realidad mixta.</p>
     <div class="row"><button class="btn pri" id="vr" disabled>Entrar en VR</button><button class="btn" id="ar" disabled>Maqueta en tu cuarto</button></div><div id="vrmsg">Revisando si este dispositivo tiene VR…</div></div>
-  <ol><li>Abre el link de la oficina publicada en Vercel desde el <b>navegador del Quest</b>.</li><li>Toca <b>Entrar en VR</b>.</li><li><b>Stick izquierdo:</b> caminar. <b>Stick derecho:</b> girar.</li><li>En la maqueta, el stick izquierdo la gira y la hace más grande o más chica.</li></ol>
+  <ol><li>Abre <b>danisesma.github.io/oficina-bitacor</b> desde el <b>navegador del Quest</b>.</li><li>Toca <b>Entrar en VR</b>.</li><li><b>Stick izquierdo:</b> caminar. <b>Stick derecho:</b> girar.</li><li><b>Para hablarle a un agente:</b> apúntale y aprieta el gatillo, dile tu indicación y aprieta el gatillo otra vez para enviarla. El grip cancela.</li><li>En la maqueta, el stick izquierdo la gira y la hace más grande o más chica.</li></ol>
 </section>
 </main>
 
@@ -111,7 +111,7 @@ td small{display:block;color:var(--mute);font-size:13px}
 </style>
 <section class="wrap list">
   <h2>Todos los agentes</h2>
-  <table class="stack"><thead><tr><th>Agente</th><th>Área</th><th>Estado</th><th>Tarea actual</th></tr></thead><tbody id="rows"></tbody></table>
+  <table class="stack"><thead><tr><th>Agente</th><th>Área</th><th>Estado</th><th>Tarea actual</th><th></th></tr></thead><tbody id="rows"></tbody></table>
 </section>
 
 <style>
@@ -153,6 +153,39 @@ pre{background:light-dark(#f3f2ee,#111317);border:1px solid var(--line);border-r
   </div>
 </div>
 
+<style>
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.chat .cs{margin:2px 0 0;color:var(--mute);font-size:14px}
+.pinb{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:14px 0 0}
+.pinb .row{margin-top:6px}.pinb input{flex:1 1 180px;width:auto}
+.hist{display:flex;flex-direction:column;gap:10px;margin:16px 0;max-height:42vh;overflow:auto;padding:2px}
+.hist .me,.hist .ag{max-width:85%;padding:10px 13px;border-radius:14px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.hist .me{align-self:flex-end;background:var(--acc);color:#fff;border-bottom-right-radius:4px}
+.hist .ag{align-self:flex-start;background:light-dark(#efede8,#262a31);border-bottom-left-radius:4px}
+.hist small{display:block;font-size:12px;opacity:.75;margin-top:4px}
+.hist .empty{color:var(--mute);font-size:14px;text-align:center;padding:18px 0}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.quick button{min-height:36px;border-radius:99px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:13px}
+textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);resize:vertical}
+.vz{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:12px;font-weight:500}.vz input{width:20px;min-height:20px}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);background:#16181d;color:#fff;padding:12px 16px;border-radius:14px;max-width:min(520px,92vw);font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:20;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<div class="ov" id="cov" role="dialog" aria-modal="true" aria-labelledby="cT"><div class="sheet chat">
+  <div class="sh"><div><h2 id="cT">Agente</h2><p class="cs" id="cS"></p></div><button class="btn" id="cClose">Cerrar</button></div>
+  <div class="pinb" id="pinBox"><label for="pin">Escribe tu PIN para dar indicaciones (solo la primera vez en este aparato)</label>
+    <div class="row"><input id="pin" type="password" autocomplete="off" placeholder="PIN"><button class="btn pri" id="pinGo">Guardar PIN</button></div></div>
+  <div class="hist" id="hist"></div>
+  <div class="quick" id="quick"></div>
+  <label for="mIn" class="sr">Indicación</label><textarea id="mIn" rows="3" placeholder="Escribe una indicación…"></textarea>
+  <div class="row"><button class="btn" id="mic">Dictar por voz</button><button class="btn pri" id="mSend">Enviar indicación</button></div>
+  <label class="vz"><input type="checkbox" id="voz">Leer las respuestas en voz alta</label>
+  <p class="note">HERMAI revisa tus indicaciones cada 5 minutos mientras MausBot está abierto en tu computadora, y te deja la respuesta aquí.</p>
+</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
 <script>
 {
@@ -191,9 +224,9 @@ let filt='all';
 /* ---------- tags, list, counts ---------- */
 const tags=$('tags');
 AREAS.forEach(z=>{z.el=document.createElement('div');z.el.className='zl';z.el.textContent=z.n;tags.appendChild(z.el)});
-AG.forEach(a=>{a.el=document.createElement('div');a.el.className='tag libre';a.el.innerHTML='<b><i></i><em style="font-style:normal"></em></b><span></span>';a.el.querySelector('em').textContent=a.s;tags.appendChild(a.el)});
+AG.forEach(a=>{a.el=document.createElement('div');a.el.className='tag libre';a.el.innerHTML='<b><i></i><em style="font-style:normal"></em></b><span></span>';a.el.querySelector('em').textContent=a.s;a.el.onclick=()=>openChat(a.id);tags.appendChild(a.el)});
 function rows(){
-  $('rows').innerHTML=AREAS.flatMap(z=>AG.filter(a=>a.area===z.id).map(a=>`<tr><td><b>${esc(a.n)}</b><small>${esc(a.rol)}</small></td><td>${esc(z.n)}</td><td><span class="pill ${a.estado}">${ST[a.estado]}</span></td><td>${esc(a.tarea)}</td></tr>`)).join('');
+  $('rows').innerHTML=AREAS.flatMap(z=>AG.filter(a=>a.area===z.id).map(a=>`<tr><td><b>${esc(a.n)}</b><small>${esc(a.rol)}</small></td><td>${esc(z.n)}</td><td><span class="pill ${a.estado}">${ST[a.estado]}</span></td><td>${esc(a.tarea)}</td><td><button class="btn sm" data-chat="${a.id}">Hablar</button></td></tr>`)).join('');
   const w=AG.filter(a=>a.estado==='trabajando').length,n=AG.filter(a=>a.estado==='necesita').length;
   $('count').innerHTML=`<span><i style="background:var(--acc)"></i>${w} trabajando</span><span><i style="background:var(--amb)"></i>${n} te necesita${n===1?'':'n'}</span>`;
 }
@@ -218,6 +251,7 @@ chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)retur
 
 /* ---------- 3D office ---------- */
 const stage=$('stage');let cam,ren,scene,off,tgt,goal=null,T=window.THREE,root,dolly,vrCam,xrMode=null;
+const HITS=[];let vrSel=null,vrTxt='',vrRec=null,vrPanel=null,vrPre=0,aPrev=false;
 const vrOnly=[],v3=T?new T.Vector3():null;
 const MC={};
 const S=(c,r=.6,m=0)=>{const k=c+r+m;return MC[k]||(MC[k]=new T.MeshStandardMaterial({color:c,roughness:r,metalness:m}))};
@@ -358,7 +392,8 @@ function build(){
       a.lc=document.createElement('canvas');a.lc.width=640;a.lc.height=190;
       const lt=new T.CanvasTexture(a.lc);lt.encoding=T.sRGBEncoding;lt.anisotropy=4;
       a.sp=new T.Sprite(new T.SpriteMaterial({map:lt,toneMapped:false,transparent:true}));a.sp.scale.set(1.15,.34,1);a.sp.position.set(0,1.88,1);g.add(a.sp);vw(a.sp);
-      a.m={scr,up,armT,armU,ph:Math.random()*6};paint(a);
+      a.m={scr,up,armT,armU,ph:Math.random()*6};a.g=g;paint(a);
+      const hb=new T.Mesh(new T.BoxGeometry(1.8,2.1,2.3),new T.MeshBasicMaterial({visible:false}));hb.position.set(0,1.05,.45);hb.userData.agent=a;g.add(hb);HITS.push(hb);
     });
   });
   const ro=new ResizeObserver(fit);ro.observe(stage);fit();setZoom(baseZ());
@@ -393,17 +428,49 @@ function xr(){
       ren.xr.setReferenceSpaceType('local-floor');await ren.xr.setSession(s);enter(mode);s.addEventListener('end',leave)}
     catch(e){vm.textContent='No se pudo entrar: '+(e.message||e)}};
   vb.onclick=()=>go('immersive-vr');ab.onclick=()=>go('immersive-ar');
+  for(let i=0;i<2;i++){const c=ren.xr.getController(i);const l=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3(0,0,-1)]),new T.LineBasicMaterial({color:0x8fb8ff,transparent:true,opacity:.8}));l.scale.z=6;c.add(l);dolly.add(c);
+    c.addEventListener('selectstart',()=>vrSelect(c));c.addEventListener('squeezestart',vrCancel)}
 }
+
+function wrapT(g,t,mw,ml){const w=String(t).split(/\s+/),out=[];let l='';for(const x of w){const tt=l?l+' '+x:x;if(g.measureText(tt).width>mw&&l){out.push(l);l=x;if(out.length===ml)break}else l=tt}if(out.length<ml&&l)out.push(l);if(out.length===ml&&w.join(' ').length>out.join(' ').length)out[ml-1]=out[ml-1].replace(/.{0,2}$/,'…');return out}
+function panel(lines){if(!vrPanel){const c=document.createElement('canvas');c.width=1024;c.height=380;const tx=new T.CanvasTexture(c);tx.encoding=T.sRGBEncoding;
+    vrPanel=new T.Sprite(new T.SpriteMaterial({map:tx,toneMapped:false,depthTest:false,transparent:true}));vrPanel.renderOrder=999;vrPanel.scale.set(.82,.3,1);vrPanel.position.set(0,-.14,-1);vrCam.add(vrPanel);vrPanel.c=c}
+  if(!lines){vrPanel.visible=false;return}vrPanel.visible=true;const g=vrPanel.c.getContext('2d');g.clearRect(0,0,1024,380);
+  g.fillStyle='rgba(16,18,22,.93)';rr(g,6,6,1012,368,40);g.fill();g.strokeStyle='#5b9bff';g.lineWidth=4;g.stroke();
+  g.textBaseline='top';g.fillStyle='#fff';g.font='800 46px "Plus Jakarta Sans",sans-serif';g.fillText(lines[0],44,34,936);
+  g.font='500 40px "Plus Jakarta Sans",sans-serif';g.fillStyle='#dfe6f2';wrapT(g,lines[1]||'',936,3).forEach((l,i)=>g.fillText(l,44,110+i*52));
+  g.font='500 28px "Plus Jakarta Sans",sans-serif';g.fillStyle='#9aa0aa';g.fillText(lines[2]||'',44,316,936);vrPanel.material.map.needsUpdate=true}
+function bubble(a,t){if(!a.g)return;if(!a.bub){const c=document.createElement('canvas');c.width=760;c.height=260;const tx=new T.CanvasTexture(c);tx.encoding=T.sRGBEncoding;
+    a.bub=new T.Sprite(new T.SpriteMaterial({map:tx,toneMapped:false,transparent:true}));a.bub.scale.set(1.5,.51,1);a.bub.position.set(0,2.5,1);a.g.add(a.bub);a.bub.c=c}
+  const g=a.bub.c.getContext('2d');g.clearRect(0,0,760,260);g.fillStyle='#ffffff';rr(g,8,8,744,220,34);g.fill();g.strokeStyle='#1565d8';g.lineWidth=5;g.stroke();
+  g.textBaseline='top';g.fillStyle='#16181d';g.font='500 32px "Plus Jakarta Sans",sans-serif';wrapT(g,t,690,5).forEach((l,i)=>g.fillText(l,34,30+i*38));
+  a.bub.material.map.needsUpdate=true;a.bub.visible=!!xrMode;a.bubEnd=performance.now()+60000}
+const stopRec=()=>{if(vrRec){try{vrRec.stop()}catch(e){}vrRec=null}};
+function drawSel(note){if(vrSel)panel(['Hablando con '+vrSel.s,vrTxt||'Escuchando… habla ahora',note||'Gatillo: enviar · Grip: cancelar · Botón A: indicación rápida'])}
+function vrCancel(){stopRec();vrSel=null;vrTxt='';panel(null)}
+function vrSelect(c){
+  const m=new T.Matrix4().extractRotation(c.matrixWorld),rc=new T.Raycaster();rc.ray.origin.setFromMatrixPosition(c.matrixWorld);rc.ray.direction.set(0,0,-1).applyMatrix4(m);
+  const h=rc.intersectObjects(HITS,false)[0],a=h&&h.object.userData.agent;
+  if(vrSel&&vrTxt&&(!a||a===vrSel)){const s=vrSel,t=vrTxt;stopRec();vrSel=null;vrTxt='';panel(['Enviando a '+s.s+'…',t]);
+    enviar(s.id,t).then(ok=>{panel(ok?['Enviado a '+s.s,t,'HERMAI lo entrega en máximo 5 minutos']:['No se pudo enviar','Sal de VR y revisa tu PIN tocando a un agente.']);setTimeout(()=>{if(!vrSel)panel(null)},4000)});return}
+  if(!a)return;vrSel=a;vrTxt='';stopRec();
+  const fb=r=>{vrRec=null;vrTxt=PRE[vrPre];drawSel('Dictado no disponible'+(r?' ('+r+')':'')+'. Botón A: otra indicación · Gatillo: enviar')};
+  if(!SRC)return fb();
+  try{vrRec=new SRC();vrRec.lang='es-MX';vrRec.interimResults=true;vrRec.continuous=false;
+    vrRec.onresult=e=>{vrTxt=[...e.results].map(r=>r[0].transcript).join(' ').trim();drawSel()};
+    vrRec.onerror=e=>fb(e.error);vrRec.onend=()=>{vrRec=null};vrRec.start();drawSel()}catch(e){fb()}}
 function enter(mode){xrMode=mode;tags.style.display='none';ren.xr.setFoveation&&ren.xr.setFoveation(1);
   const vr=mode==='immersive-vr';vrOnly.forEach(m=>m.visible=vr);AG.forEach(a=>a.sp&&(a.sp.visible=true));
   dolly.rotation.set(0,0,0);
   if(vr){dolly.position.set(0,0,8.6);scene.background=bg}
   else{scene.background=null;ren.setClearColor(0,0);dolly.position.set(0,0,0);root.scale.setScalar(.045);root.position.set(0,.78,-.85)}}
-function leave(){xrMode=null;tags.style.display='';vrOnly.forEach(m=>m.visible=false);scene.background=bg;ren.setClearColor(0,1);
+function leave(){xrMode=null;vrCancel();AG.forEach(a=>a.bub&&(a.bub.visible=false));tags.style.display='';vrOnly.forEach(m=>m.visible=false);scene.background=bg;ren.setClearColor(0,1);
   root.scale.setScalar(1);root.position.set(0,0,0);fit()}
 let last=0,lock=false;const fw=T?new T.Vector3():null,rt=T?new T.Vector3():null;
 function move(dt){const s=ren.xr.getSession();if(!s)return;
-  for(const src of s.inputSources){const gp=src.gamepad;if(!gp||gp.axes.length<4)continue;const ax=gp.axes[2],ay=gp.axes[3];
+  for(const src of s.inputSources){const gp=src.gamepad;if(!gp)continue;
+    if(src.handedness==='right'){const ab=!!(gp.buttons[4]&&gp.buttons[4].pressed);if(ab&&!aPrev&&vrSel){stopRec();vrPre=(vrPre+1)%PRE.length;vrTxt=PRE[vrPre];drawSel()}aPrev=ab}
+    if(gp.axes.length<4)continue;const ax=gp.axes[2],ay=gp.axes[3];
     if(src.handedness==='left'){
       if(xrMode==='immersive-ar'){if(Math.abs(ax)>.2)root.rotation.y+=ax*dt*1.2;if(Math.abs(ay)>.2)root.scale.setScalar(Math.min(.12,Math.max(.02,root.scale.x*(1-ay*dt))));continue}
       if(Math.abs(ax)<.15&&Math.abs(ay)<.15)continue;
@@ -416,7 +483,7 @@ function loop(now){
   AG.forEach(a=>{if(!a.m)return;let b=0;
     if(!RM&&a.estado==='trabajando'){b=Math.sin(t*2+a.m.ph)*.008;a.m.armT.position.y=Math.abs(Math.sin(t*12+a.m.ph))*.008}
     if(!RM&&a.estado==='necesita'){b=Math.abs(Math.sin(t*3+a.m.ph))*.03;a.m.armU.rotation.z=Math.sin(t*6)*.08}
-    a.m.up.position.y=b});
+    a.m.up.position.y=b;if(a.bub&&a.bub.visible&&performance.now()>a.bubEnd)a.bub.visible=false});
   if(ren.xr.isPresenting){move(dt);ren.render(scene,vrCam);return}
   if(goal){const f=RM?1:.12;tgt.x+=(goal.x-tgt.x)*f;tgt.z+=(goal.z-tgt.z)*f;setZoom(cam.zoom+(goal.zoom-cam.zoom)*f);
     if(Math.abs(goal.x-tgt.x)+Math.abs(goal.z-tgt.z)<.01&&Math.abs(goal.zoom-cam.zoom)<.004)goal=null}
@@ -500,7 +567,7 @@ async function connect(c){
     if(ch)sb.removeChannel(ch);
     ch=sb.channel('oficina').on('postgres_changes',{event:'*',schema:'public',table:'agentes'},p=>{const r=p.new;const a=r&&byId[r.id];if(a)setE(a,r.estado,r.tarea)}).subscribe();
     $('mode').textContent='En vivo · conectado a Supabase';$('mode').className='mode live';
-    msg('Conectado. La oficina ya muestra los estados reales de tus agentes.');
+    msg('Conectado. La oficina ya muestra los estados reales de tus agentes.');poll();
   }catch(e){msg('No se pudo conectar. Si la estás viendo dentro de Claude es normal: aquí las conexiones externas están bloqueadas. Publica el archivo en Vercel y conecta desde ahí. Detalle: '+(e.message||e))}
 }
 $('go').onclick=()=>{const c={url:$('url').value.trim().replace(/\/+$/,''),key:$('key').value.trim()};try{localStorage.setItem(LS,JSON.stringify(c))}catch(e){}connect(c)};
@@ -514,6 +581,54 @@ $('openCfg').onclick=()=>{ov.classList.add('on');$('closeCfg').focus()};
 $('closeCfg').onclick=()=>ov.classList.remove('on');
 ov.addEventListener('click',e=>{if(e.target===ov)ov.classList.remove('on')});
 addEventListener('keydown',e=>{if(e.key==='Escape')ov.classList.remove('on')});
+
+/* ---------- indicaciones: hablar con tus agentes ---------- */
+const PK='oficina-bitacor-pin';let PIN=(()=>{try{return localStorage.getItem(PK)||''}catch(e){return ''}})();
+let IND=[],seen=null,chatId=null,rec2=null;
+const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
+const PRE=['¿En qué vas? Dame un resumen corto.','Dame el reporte del día.','Pausa lo que estés haciendo y espera mis indicaciones.'];
+const toast=t=>{const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),6000)};
+let vozOn=(()=>{try{return localStorage.getItem('oficina-voz')==='1'}catch(e){return false}})();$('voz').checked=vozOn;
+$('voz').onchange=()=>{vozOn=$('voz').checked;try{localStorage.setItem('oficina-voz',vozOn?'1':'0')}catch(e){}};
+function speak(t){if(!window.speechSynthesis)return;try{const u=new SpeechSynthesisUtterance(t);u.lang='es-MX';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function respond(a,t){if(xrMode||vozOn)speak(a.s+' dice: '+t);if(T&&a.g)bubble(a,t)}
+async function enviar(id,txt){txt=String(txt||'').trim();if(!txt)return false;
+  if(!sb){toast('La oficina no está conectada. Ábrela desde tu link de GitHub.');return false}
+  if(!PIN){toast('Primero guarda tu PIN.');return false}
+  const {error}=await sb.rpc('enviar_indicacion',{p_pin:PIN,p_agente:id,p_texto:txt});
+  if(error){toast(/PIN/.test(error.message)?'PIN incorrecto. Revísalo.':'No se pudo enviar: '+error.message);return false}
+  await poll();return true}
+async function poll(){if(!sb||!PIN)return;const {data,error}=await sb.rpc('leer_indicaciones',{p_pin:PIN});
+  if(error){if(/PIN/.test(error.message)&&chatId){$('pinBox').style.display='';}return}
+  IND=data||[];const done=IND.filter(r=>r.estado==='respondida');
+  if(seen===null)seen=new Set(done.map(r=>r.id));
+  else done.filter(r=>!seen.has(r.id)).forEach(r=>{seen.add(r.id);const a=byId[r.agente];if(!a)return;toast(a.s+': '+String(r.respuesta||'').slice(0,160));respond(a,String(r.respuesta||''))});
+  if(chatId)hist()}
+setInterval(poll,7000);
+const EST={pendiente:'Esperando a que HERMAI la recoja',entregada:'Entregada, trabajando en ella',respondida:'Respondida'};
+const hora=d=>{try{return new Date(d).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
+function hist(){const a=byId[chatId],list=IND.filter(r=>r.agente===chatId).slice().reverse();
+  $('hist').innerHTML=list.length?list.map(r=>`<div class="me">${esc(r.texto)}<small>${esc(hora(r.creada))} · ${EST[r.estado]||''}</small></div>`+(r.respuesta?`<div class="ag">${esc(r.respuesta)}<small>${esc(a.s)} · ${esc(hora(r.respondida))}</small></div>`:'')).join(''):`<div class="empty">${PIN?'Aún no le has dado indicaciones a '+esc(a.s)+'.':'Guarda tu PIN para ver y enviar indicaciones.'}</div>`;
+  $('hist').scrollTop=1e6}
+const cov=$('cov');
+function openChat(id){const a=byId[id];if(!a)return;chatId=id;$('cT').textContent=a.n;$('cS').textContent=a.rol+' · '+ST[a.estado]+(a.tarea?' — '+a.tarea:'');
+  $('pinBox').style.display=PIN?'none':'';$('mic').style.display=SRC?'':'none';
+  $('quick').innerHTML=PRE.map((p,i)=>`<button data-q="${i}">${esc(p)}</button>`).join('');
+  cov.classList.add('on');hist();poll();setTimeout(()=>(PIN?$('mIn'):$('pin')).focus(),50)}
+const closeChat=()=>{cov.classList.remove('on');chatId=null;if(rec2){try{rec2.stop()}catch(e){}}};
+$('cClose').onclick=closeChat;cov.addEventListener('click',e=>{if(e.target===cov)closeChat()});
+$('quick').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b){$('mIn').value=PRE[+b.dataset.q];$('mIn').focus()}});
+$('rows').addEventListener('click',e=>{const b=e.target.closest('[data-chat]');if(b)openChat(b.dataset.chat)});
+$('pinGo').onclick=()=>{const v=$('pin').value.trim();if(v.length<4){toast('Escribe tu PIN completo.');return}
+  PIN=v;try{localStorage.setItem(PK,v)}catch(e){}$('pin').value='';seen=null;$('pinBox').style.display='none';poll().then(()=>{if(chatId)hist()});$('mIn').focus()};
+$('mSend').onclick=async()=>{const b=$('mSend');b.disabled=true;const ok=await enviar(chatId,$('mIn').value);b.disabled=false;
+  if(ok){$('mIn').value='';toast('Indicación enviada. HERMAI la entrega en máximo 5 minutos.')}};
+$('mIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))$('mSend').click()});
+$('mic').onclick=()=>{if(!SRC)return;if(rec2){try{rec2.stop()}catch(e){}rec2=null;$('mic').textContent='Dictar por voz';return}
+  try{rec2=new SRC();rec2.lang='es-MX';rec2.interimResults=true;const base=$('mIn').value?$('mIn').value+' ':'';
+    rec2.onresult=e=>{$('mIn').value=base+[...e.results].map(r=>r[0].transcript).join(' ')};
+    rec2.onend=()=>{rec2=null;$('mic').textContent='Dictar por voz'};rec2.onerror=e=>toast('No se pudo dictar: '+e.error);rec2.start();$('mic').textContent='Detener dictado'}catch(e){toast('Tu navegador no permite dictar por voz.')}};
+addEventListener('keydown',e=>{if(e.key==='Escape')closeChat()});
 
 rows();
 try{build()}catch(e){const l=$('load');if(l)l.textContent='No se pudo iniciar la vista 3D en este dispositivo.'}
