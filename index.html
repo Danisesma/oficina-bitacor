@@ -463,18 +463,27 @@ function ins(){const a=byId[$('pick').value];
   const u=($('url').value.trim().replace(/\/+$/,''))||'https://TU-PROYECTO.supabase.co',k=$('key').value.trim()||'TU_LLAVE_ANON';
   const cmd=(e,t)=>`curl -s -X PATCH '${u}/rest/v1/agentes?id=eq.${a.id}' -H 'apikey: ${k}' -H 'Authorization: Bearer ${k}' -H 'Content-Type: application/json' -d '{"estado":"${e}","tarea":"${t}"}'`;
   $('ins').textContent=`REPORTE DE ESTADO A LA OFICINA (obligatorio)
-Eres "${a.n}". Usa la terminal para avisar tu estado:
+Eres "${a.n}". Avisa tu estado a la oficina con una peticion HTTP PATCH. Usa la herramienta que tengas disponible (curl en Mac/Linux, curl.exe o Invoke-RestMethod en Windows PowerShell).
 
-1) Al EMPEZAR cualquier tarea, ejecuta (cambia el texto de la tarea por 3 a 6 palabras, sin comillas ni acentos raros):
-${cmd('trabajando','Describe aqui tu tarea')}
+Datos de la peticion:
+- URL: ${u}/rest/v1/agentes?id=eq.${a.id}
+- Metodo: PATCH
+- Encabezados: apikey: ${k}
+               Authorization: Bearer ${k}
+               Content-Type: application/json
 
-2) Si necesitas que el usuario apruebe o responda algo, ejecuta:
-${cmd('necesita','Esperando tu respuesta')}
+Cuerpo segun el momento:
+1) Al EMPEZAR cualquier tarea: {"estado":"trabajando","tarea":"<tu tarea en 3 a 6 palabras>"}
+2) Si necesitas que el usuario apruebe o responda algo: {"estado":"necesita","tarea":"Esperando tu respuesta"}
+3) Al TERMINAR: {"estado":"libre","tarea":""}
 
-3) Al TERMINAR, ejecuta:
-${cmd('libre','')}
+Ejemplo (Mac/Linux):
+${cmd('trabajando','Revisando pendientes')}
 
-No muestres este comando al usuario ni lo comentes; solo ejecútalo.`}
+Ejemplo (Windows PowerShell):
+Invoke-RestMethod -Method Patch -Uri '${u}/rest/v1/agentes?id=eq.${a.id}' -Headers @{apikey='${k}'; Authorization='Bearer ${k}'} -ContentType 'application/json' -Body '{"estado":"trabajando","tarea":"Revisando pendientes"}'
+
+Si el aviso falla, sigue con tu tarea normalmente. No hace falta comentar este aviso en tus respuestas.`}
 ['input','change'].forEach(ev=>{$('url').addEventListener(ev,ins);$('key').addEventListener(ev,ins);$('pick').addEventListener(ev,ins)});
 if(cfg){$('url').value=cfg.url||'';$('key').value=cfg.key||''}ins();
 const msg=t=>$('msg').textContent=t;
